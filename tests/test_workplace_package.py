@@ -57,6 +57,8 @@ class PackageTests(unittest.TestCase):
             self.assertIn(prefix + "pc/deploy.py", names)
             self.assertIn(prefix + "tools/openbuddy-usb.cmd", names)
             self.assertIn(prefix + "tools/openbuddy-usb-stop.cmd", names)
+            self.assertIn(prefix + "tools/prepare_pet_flash.py", names)
+            self.assertIn(prefix + "tools/verify_pet_flash.py", names)
             requirements = archive.read(prefix + "requirements.txt")
             self.assertIn(b"mpremote", requirements)
             self.assertIn(b"pyserial", requirements)

@@ -130,6 +130,31 @@ décrit le format, la taille, le fond, les états, le nombre d'images, leur dur�
 les SHA-256. Le firmware borne les dimensions, tailles de métadonnées, noms de
 fichiers et nombre d'images, et refuse les packs incomplets ou les chemins relatifs.
 
+## Profil ESP32-S3 sans microSD
+
+Le profil JC4832W535 utilise le système de fichiers interne à la place de la
+microSD. Après avoir préparé un pack localement, l'installer avec :
+
+```bash
+python -m pc.pet install build/pets/super-saiyan-goku-combat --storage flash --port COMx
+```
+
+Le transfert USB vérifie les tailles et SHA-256 avant de publier
+`/openbuddy/active.json`. Les fichiers sont stockés sous
+`/openbuddy/pets/<identifiant>/`. Un remplacement exige toujours `--replace` ;
+aucun reformatage, effacement global ou suppression récursive n'est effectué.
+Le système de fichiers doit avoir assez d'espace libre pour le pack (environ
+1,5 Mo pour le pack Goku documenté ici).
+
+Pour choisir un pack déjà installé, sans le retransférer :
+
+```bash
+python -m pc.pet activate-flash creepy --port COMx
+```
+
+Le pont USB doit être arrêté pendant le changement. Le firmware est redémarré
+après l'activation ; le nouveau pet est ensuite affiché au prochain démarrage.
+
 ## Tests et mesures réelles
 
 ```bash

@@ -11,6 +11,7 @@ import time
 from buddy_protocol import (CHUNK_SIZE, DEVICE_NAME, FIRMWARE_VERSION,
                             HEARTBEAT_MS, MAX_FRAME, RX_UUID, SERVICE_UUID,
                             TX_UUID, VERSION, Decoder, encode, validate_command)
+import board_config as cfg
 
 PAIR_WINDOW_MS = 60_000
 PAIR_CONFIRM_MS = 30_000
@@ -363,7 +364,8 @@ class BuddyBLE:
             response = {"event": "ack", "id": request_id, "state": self.state}
             if command == "status":
                 response.update({"secure": self.secure, "hid": True,
-                                 "orientation": "landscape", "firmware": FIRMWARE_VERSION})
+                                 "orientation": cfg.DEFAULT_ORIENTATION,
+                                 "firmware": FIRMWARE_VERSION})
                 if self.asset_status is not None:
                     response.update(self.asset_status())
             self._send(response)

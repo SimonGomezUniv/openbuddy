@@ -23,7 +23,7 @@ def files():
         "plugin/openbuddy/package.json": ROOT / "integration/openbuddy/dist/package.json",
         "plugin/openbuddy/LICENSES.txt": ROOT / "integration/openbuddy/dist/LICENSES.txt",
     }
-    patterns = ("c6lcd/*.py", "pc/*.py", "pc/requirements*.txt", "tools/*.py", "tools/*.cmd", "tests/*.py",
+    patterns = ("c6lcd/*.py", "s3lcd/*.py", "s3lcd/vendor/*.py", "s3lcd/vendor/LICENSE", "pc/*.py", "pc/requirements*.txt", "tools/*.py", "tools/*.cmd", "tests/*.py",
                 "integration/openbuddy/src/*.ts", "integration/openbuddy/test/*.ts",
                 "integration/openbuddy/assets/*", "integration/openbuddy/*.json",
                 "integration/openbuddy/build.mjs", "distribution/workplace/*.md",

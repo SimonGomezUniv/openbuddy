@@ -7,9 +7,10 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from pc.pet import (CLIPS, OUTPUT_SIZE, STATE_CLIPS, clip_frames, convert,
-                    has_pillow, parse_codex_pet_url, rgb565, valid_id,
+from pc.pet import (CLIPS, OUTPUT_SIZE, STATE_CLIPS, activate_flash, clip_frames, convert,
+                    has_pillow, install, parse_codex_pet_url, rgb565, valid_id,
                     write_pack_from_clips)
+from types import SimpleNamespace
 
 
 class ConversionTests(unittest.TestCase):
@@ -113,6 +114,32 @@ class ConversionTests(unittest.TestCase):
             self.assertFalse(has_pillow())
         with patch("importlib.util.find_spec", return_value=None):
             self.assertFalse(has_pillow())
+
+    def test_flash_install_uses_internal_filesystem_and_verifies_before_reset(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            pack = Path(temporary) / "pet"
+            frame = b"\xf8\x00" * (OUTPUT_SIZE[0] * OUTPUT_SIZE[1])
+            write_pack_from_clips(pack, "test-pet", {}, {"idle": (frame, 1)})
+            args = SimpleNamespace(pack=str(pack), port="mock-port", replace=False,
+                                   storage="flash")
+            with patch("pc.pet.subprocess.run") as run:
+                install(args)
+            command = run.call_args_list[0].args[0]
+            self.assertTrue(any(item.endswith("prepare_pet_flash.py") for item in command))
+            self.assertIn(":/openbuddy/pets/test-pet/idle.rgb565", command)
+            self.assertTrue(any(item.endswith("verify_pet_flash.py") for item in command))
+            self.assertEqual(len(run.call_args_list), 2)
+
+    def test_select_flash_checks_name_and_uses_verified_activation_script(self):
+        args = SimpleNamespace(pet="debug-duck", port="mock-port")
+        with patch("pc.pet.subprocess.run") as run:
+            activate_flash(args)
+        command = run.call_args_list[0].args[0]
+        self.assertIn("PACK_ID='debug-duck'", command)
+        self.assertIn("resume", command)
+        self.assertTrue(any(item.endswith("select_pet_flash.py") for item in command))
+        with self.assertRaises(ValueError):
+            activate_flash(SimpleNamespace(pet="../escape", port="mock-port"))
 
 
 if __name__ == "__main__":

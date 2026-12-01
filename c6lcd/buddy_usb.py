@@ -5,6 +5,7 @@ import time
 
 from buddy_protocol import (FIRMWARE_VERSION, HEARTBEAT_MS, VERSION, Decoder,
                             encode, validate_command)
+import board_config as cfg
 
 READ_LIMIT = 128
 
@@ -84,7 +85,8 @@ class BuddyUSB:
             response = {"event": "ack", "id": request_id, "state": self.state}
             if command == "status":
                 response.update({"secure": True, "hid": False, "transport": "usb",
-                                 "orientation": "landscape", "firmware": FIRMWARE_VERSION})
+                                 "orientation": cfg.DEFAULT_ORIENTATION,
+                                 "firmware": FIRMWARE_VERSION})
                 if self.asset_status is not None:
                     response.update(self.asset_status())
             self._send(response)

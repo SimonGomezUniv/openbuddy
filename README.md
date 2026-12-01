@@ -187,11 +187,20 @@ Dans un autre terminal, depuis la même racine :
 
 ## Pet et matériel
 
-Le pet est lu sur la **microSD**, en RGB565, avec un seul buffer d'image en RAM.
-Sans pack installé, un robot intégré prend le relais. Les sprites et les packs
-du pet ne sont pas fournis dans le dépôt ou les kits : les visuels ci-dessus sont
-une démonstration de l'affichage, pas un pack d'assets. Le bouton BOOT (appui court)
-retourne l'affichage de 180° ; l'orientation choisie est mémorisée.
+La cible de référence reste la **Waveshare ESP32-C6-LCD-1.47**. Un profil
+expérimental est aussi disponible pour la carte **JC4832W535** ESP32-S3 à écran
+480×320 AXS15231B : il demande le firmware MicroPython/LVGL dédié et utilise la
+flash interne pour les packs de pets.
+Voir le [guide matériel](docs/hardware.md) avant l'installation ; déployer les
+fichiers Python avec `python -m pc.deploy --board s3 --port COMx`.
+
+Sur le C6, le pet est lu sur la **microSD** ; sur le profil S3, il est lu dans la
+flash interne. Dans les deux cas, les images sont en RGB565 et un seul buffer
+d'image est conservé en RAM. Sans pack installé, un robot intégré prend le relais.
+Sur C6, le bouton BOOT (appui court) retourne l'affichage de 180° ; l'orientation
+choisie est mémorisée. Les sprites et les packs du pet ne sont pas fournis dans le
+dépôt ou les kits : les visuels ci-dessus sont une démonstration de l'affichage,
+pas un pack d'assets.
 
 - [Préparer et installer une animation](docs/animations.md)
 - [Afficher le quota du fournisseur (ex. GitHub Copilot)](docs/opencode-events.md#quota-du-fournisseur)

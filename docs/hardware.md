@@ -72,3 +72,48 @@ Les identifiants de carte, ports personnels et journaux de diagnostic ne font
 pas partie du dépôt public. L'adresse BLE réelle se découvre avec `pc.buddy scan`.
 
 Référence : <https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47>.
+
+## Cible supplémentaire : JC4832W535 / JC3248W535EN
+
+Le profil expérimental `s3lcd/` vise la carte ESP32-S3 de cette
+[fiche produit AliExpress](https://fr.aliexpress.com/item/1005008497304058.html),
+référencée sur certaines documentations communautaires comme **JC3248W535EN**.
+L'écran AXS15231B 320×480 est en QSPI ; le tactile capacitif partage la puce
+AXS15231B et utilise I²C. Ce n'est **pas** un écran SPI ST7789 et il ne peut pas
+utiliser le firmware C6.
+
+| Fonction | GPIO / valeur |
+|---|---|
+| Écran QSPI CS / SCK | 45 / 47 |
+| Écran QSPI DATA0..3 | 21 / 48 / 40 / 39 |
+| Rétroéclairage | GPIO1, PWM |
+| Tactile I²C SDA / SCL | 4 / 8 |
+| Tactile I²C | adresse `0x3B` |
+| Bouton BOOT | GPIO0, actif bas |
+
+Ces brochages proviennent du port communautaire JC3248W535EN ; vérifier que la
+variante physique correspond bien à cette famille avant de flasher. Le profil
+S3 n'active ni lecteur microSD ni LED RVB (aucun de ces périphériques n'est
+confirmé sur la carte de cette annonce). Il affiche le robot intégré et peut
+lire des packs copiés dans la flash avec `python -m pc.pet install ...
+--storage flash`.
+
+### Firmware MicroPython requis
+
+Le firmware MicroPython générique `ESP32_GENERIC_S3` ne contient pas le pilote
+QSPI AXS15231B. Le profil utilise le firmware précompilé communautaire
+[MicroPython/LVGL JC3248W535](https://github.com/de-dh/ESP32-JC3248W535-Micropython-LVGL),
+avec les modules natifs `lcd_bus`, `lvgl` et `display_driver_framework` et le
+pilote fourni dans `s3lcd/vendor/`. Cette version a été testée sur la carte
+JC4832W535 : REPL USB, écran et réponse USB OpenBuddy fonctionnent.
+
+Une fois ce firmware installé, `python -m pc.deploy --board s3 --port COMx`
+copie uniquement les fichiers Python OpenBuddy sans effacer la flash. Le script
+ne compile ni ne flashe MicroPython. Pour les animations :
+`python -m pc.pet install build/pets/super-saiyan-goku-combat --storage flash
+--port COMx`. La sélection du pet et ses images résident alors dans le système
+de fichiers interne, pas sur une microSD. L'interface tactile n'est pas activée et
+n'approuve ni permissions ni formulaires OpenCode. L'USB a été vérifié ; BLE et
+touches physiques doivent encore être validés sur matériel. Le framebuffer LVGL
+utilise 307 200 octets en RAM PSRAM ; les images RGB565-BE sont converties avant
+affichage. L'interface est en paysage 480 × 320.

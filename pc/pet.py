@@ -331,20 +331,47 @@ def install(args):
         if name not in filenames:
             filenames.append(name)
     root = Path(__file__).resolve().parents[1]
-    target = ":/sd/openbuddy/pets/" + pet_id + "/"
-    command = [sys.executable, "-u", "-m", "mpremote", "connect", args.port,
-               "exec", "PACK_ID=%r; REPLACE=%r" % (pet_id, args.replace),
-               "+", "run", str(root / "tools/prepare_pet_sd.py")]
+    if args.storage == "flash":
+        target = ":/openbuddy/pets/" + pet_id + "/"
+        prepare_script = "prepare_pet_flash.py"
+        verify_script = "verify_pet_flash.py"
+        destination = "internal flash"
+    else:
+        target = ":/sd/openbuddy/pets/" + pet_id + "/"
+        prepare_script = "prepare_pet_sd.py"
+        verify_script = "verify_pet_sd.py"
+        destination = "external SD"
+    command = [sys.executable, "-u", "-m", "mpremote", "connect", args.port]
+    if args.storage == "flash":
+        command.append("resume")
+    command.extend(["exec", "PACK_ID=%r; REPLACE=%r" % (pet_id, args.replace),
+                    "+", "run", str(root / "tools" / prepare_script)])
     for name in filenames + ["manifest.json"]:
         command.extend(["+", "fs", "cp", str(folder / name), target + name])
-    command.extend(["+", "run", str(root / "tools/verify_pet_sd.py")])
-    print("Installing pack on external SD only.", flush=True)
+    command.extend(["+", "run", str(root / "tools" / verify_script)])
+    print("Installing pack on " + destination + ".", flush=True)
     try:
         subprocess.run(command, check=True)
     finally:
         # Also restart after an interrupted transfer; never leave the companion in REPL.
-        subprocess.run([sys.executable, "-m", "mpremote", "connect", args.port, "reset"],
-                       timeout=20, check=False)
+        reset = [sys.executable, "-m", "mpremote", "connect", args.port]
+        if args.storage == "flash":
+            reset.append("resume")
+        reset.append("reset")
+        subprocess.run(reset, timeout=20, check=False)
+
+
+def activate_flash(args):
+    pet_id = valid_id(args.pet)
+    script = Path(__file__).resolve().parents[1] / "tools" / "select_pet_flash.py"
+    command = [sys.executable, "-u", "-m", "mpremote", "connect", args.port,
+               "resume", "exec", "PACK_ID=%r" % pet_id,
+               "+", "run", str(script)]
+    try:
+        subprocess.run(command, check=True)
+    finally:
+        subprocess.run([sys.executable, "-m", "mpremote", "connect", args.port,
+                        "resume", "reset"], timeout=20, check=False)
 
 
 def main():
@@ -355,14 +382,21 @@ def main():
     conversion.add_argument("--output")
     conversion.add_argument("--frame-ms", type=int)
     conversion.add_argument("--force", action="store_true")
-    installation = commands.add_parser("install", help="Copy and verify a pack on the ESP32 SD via USB")
+    installation = commands.add_parser("install", help="Copy and verify a pack on ESP32 storage via USB")
     installation.add_argument("pack")
     installation.add_argument("--port", default="COM9")
+    installation.add_argument("--storage", choices=("sd", "flash"), default="sd",
+                              help="target external SD (default) or internal filesystem")
     installation.add_argument("--replace", action="store_true", help="Replace an existing OpenBuddy pack")
+    activation = commands.add_parser("activate-flash", help="Select an already-installed internal-flash pet")
+    activation.add_argument("pet", help="installed pet id")
+    activation.add_argument("--port", default="COM9")
     args = parser.parse_args()
     try:
         if args.command == "convert":
             convert_command(args)
+        elif args.command == "activate-flash":
+            activate_flash(args)
         else:
             install(args)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:

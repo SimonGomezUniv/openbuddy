@@ -60,7 +60,9 @@ def files_for(variant):
     if variant == "usb":
         files["README.md"] = "distribution/workplace/README-usb.md"
         files["pc/deploy.py"] = "pc/deploy.py"
-        for name in ("openbuddy-usb.cmd", "openbuddy-usb-stop.cmd"):
+        for name in ("openbuddy-usb.cmd", "openbuddy-usb-stop.cmd",
+                     "prepare_pet_sd.py", "verify_pet_sd.py",
+                     "prepare_pet_flash.py", "verify_pet_flash.py", "select_pet_flash.py"):
             files["tools/" + name] = "tools/" + name
         for name in FIRMWARE_FILES:
             files["c6lcd/" + name] = "c6lcd/" + name

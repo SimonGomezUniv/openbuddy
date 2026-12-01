@@ -20,6 +20,15 @@ accompany copies of the plugin. Node built-in modules remain external.
 - Adaptations: a read-only block API, bounded waits, bus-speed switching for
   LCD/SD sharing, explicit byte masks, and a masked SDHC CSD capacity field.
 
+## JC3248W535 AXS15231B LVGL display driver
+
+`s3lcd/vendor/axs15231b.py` and `_axs15231b_init.py` are from
+<https://github.com/de-dh/ESP32-JC3248W535-Micropython-LVGL>, Git blobs
+`0fc5c3b0d485bd0d431fabf6c24da1b773193486` and
+`9427f2fdfb38890f801a832e94b8f03a006c350e`. They retain their upstream
+attribution and MIT license, reproduced in `s3lcd/vendor/LICENSE`.
+The files are based on work by straga and Kevin G. Schlosser, as noted in them.
+
 ### MIT License
 
 Copyright (c) 2013, 2014 micropython-lib contributors

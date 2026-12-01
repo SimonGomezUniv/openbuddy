@@ -5,6 +5,13 @@ main.py, so a pin or offset change happens here only.
 """
 
 # --- Display (ST7789, SPI, write-only) -------------------------------------
+DISPLAY_DRIVER = "st7789"
+HAS_SD = True
+HAS_SHARED_SPI = True
+HAS_RGB_LED = True
+ORIENTATION_FLIP = {"landscape": "landscape_inv", "landscape_inv": "landscape"}
+PET_STAGE = (8, 35, 104, 104)
+
 LCD_SPI_ID = 1
 LCD_SPI_BAUD = 40_000_000   # 40 MHz is the practical ceiling on this board
 LCD_MOSI = 6                # shared with the TF card slot

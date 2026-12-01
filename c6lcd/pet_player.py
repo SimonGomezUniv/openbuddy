@@ -54,8 +54,9 @@ class PetPlayer:
             self.animations = manifest["animations"]
             self.states = manifest["states"]
             self.buffer = bytearray(self.frame_bytes)
-            self.x = 8 + (104 - self.width) // 2
-            self.y = 35 + (104 - self.height) // 2
+            stage_x, stage_y, stage_w, stage_h = cfg.PET_STAGE
+            self.x = stage_x + (stage_w - self.width) // 2
+            self.y = stage_y + (stage_h - self.height) // 2
             self.available = True
             print("Pet ready:", self.pet_id, self.width, self.height, "RAM", self.frame_bytes)
         except (OSError, ValueError, TypeError, KeyError, MemoryError) as error:

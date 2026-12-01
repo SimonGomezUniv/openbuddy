@@ -8,7 +8,7 @@ Lire d'abord `docs/hardware.md` (matériel, brochage, pièges), `docs/opencode-e
 
 - Réponses et documentation en français. Code, noms, commentaires et messages de commit en anglais.
 - Ne pas supposer de droits administrateur sur le PC (Windows) : tout passe par `pip` en mode utilisateur, aucun `.msi`.
-- Firmware en **MicroPython** (aucune toolchain C requise). Outils : `python -m esptool`, `python -m mpremote`, `python -m serial.tools.list_ports`.
+- Firmware en **MicroPython**. Le C6 n'exige aucune toolchain C ; le profil S3 AXS15231B nécessite le firmware précompilé MicroPython/LVGL dédié (voir `docs/hardware.md`). Outils de déploiement Python : `python -m esptool`, `python -m mpremote`, `python -m serial.tools.list_ports`.
 - Ne pas utiliser `$_` dans un `powershell -Command` lancé depuis bash : passer par un fichier `.ps1`.
 - Tests matériels toujours mockés en CI : ne pas flasher d'appareil ni jouer de notification bureau depuis les tests unitaires.
 - Ne jamais committer : clés d'appairage BLE, jetons de découverte du pont, adresses d'appareil réelles, ports série ou chemins personnels, packs du pet, caches, environnements virtuels, `node_modules`. Ce fichier est publié : il ne doit contenir aucune de ces informations.
@@ -16,11 +16,12 @@ Lire d'abord `docs/hardware.md` (matériel, brochage, pièges), `docs/opencode-e
 ## Structure
 
 - `c6lcd/` : firmware **MicroPython** de la Waveshare ESP32-C6-LCD-1.47. `board_config.py` = broches et géométrie (source unique), `st7789.py` = driver écran, `main.py`/`companion.py` = boucle principale, `buddy_ble.py` = HID/GATT/appairage, `buddy_ui.py` = écran et halo, `buddy_protocol.py` = protocole partagé PC/carte.
+- `s3lcd/` : profil matériel JC4832W535/JC3248W535EN, écran QSPI AXS15231B via MicroPython/LVGL ; `pc.deploy --board s3` réutilise les modules communs de `c6lcd/` sans toucher au profil C6. `vendor/` contient le pilote tiers et sa licence.
 - `c6lcd/buddy_usb.py` : transport USB série, même protocole JSON que BLE, sans HID ni remontée des boutons. Le firmware conserve les deux transports ; USB prend l'affichage tant que sa lease est active, sauf appairage BLE prioritaire.
 - `c6lcd/orientation_demo.py` : ancienne démo conservée.
 - `c6lcd/shared_spi.py`, `sdcard_spi.py`, `storage.py`, `pet_player.py` : bus écran/SD partagé, carte en lecture seule, lecteur RGB565 à un buffer.
 - `pc/buddy.py` : diagnostic USB série (`pyserial`) et BLE optionnel (`bleak` chargé à la demande), `python -m pc.buddy` depuis la racine.
-- `pc/pet.py` : conversion Codex Pets (URL ou slug, serveur avec Pillow ou écriture pure Python) et installation USB vérifiée ; `pc/deploy.py` : déploiement firmware sans effacement.
+- `pc/pet.py` : conversion Codex Pets (URL ou slug, serveur avec Pillow ou écriture pure Python) et installation USB vérifiée sur microSD (`--storage sd`) ou système de fichiers flash (`--storage flash`) ; `pc/deploy.py` : déploiement firmware sans effacement, profil `--board c6|s3`.
 - `pc/opencode.py` : pont événements → carte USB, BLE (optionnel si `bleak` installé) ou pet virtuel, console web locale (`pc/web_admin.py`) avec collection de pets et mapping drag & drop, fenêtre flottante (`pc/pet_overlay.py`, quota au survol/clic droit), détection du terminal OpenCode (`require_opencode_client`), démarrage `python -m pc.opencode`, diagnostic/arrêt avec `status`/`stop`.
 - Mode USB (défaut) : `python -m pc.opencode` ou `--serial auto` (ou un port explicite), mode BLE : `--ble` / `--address`, mode sans matériel : `--no-device` (alias `--no-ble`), diagnostic `python -m pc.buddy status`. Un seul outil sur le port série, DTR/RTS bas. Arrêter le pont avant `pc.deploy`, `pc.pet` ou `mpremote`.
 - `integration/openbuddy/dist/` : plugin v2 autonome généré, hors autochargement ; sources dans `integration/openbuddy/src/`, métadonnées/licence dans `assets/`, build `npm --prefix integration/openbuddy run build`. Ne pas éditer `index.js` à la main. Installation globale avec `python -m pc.install_plugin`.
@@ -35,6 +36,7 @@ Lire d'abord `docs/hardware.md` (matériel, brochage, pièges), `docs/opencode-e
 ## État
 
 - Cible : C6-LCD-1.47, MicroPython 1.29, écran **landscape 320×172** (USB-C à gauche par défaut), BLE HID + GATT et USB série, appairage authentifié avec clés persistantes.
+- Cible expérimentale : JC4832W535 / JC3248W535EN, ESP32-S3, AXS15231B QSPI **480×320 paysage** ; firmware MicroPython 1.25/LVGL communautaire. Profil sans microSD ni LED RVB confirmées ; packs optionnels sur la flash interne. L'écran et l'USB ont répondu sur matériel ; le tactile et le BLE restent à valider.
 - Microprogramme **0.4.0** (kits publiés en 1.3.0 : kit USB sans `bleak` avec firmware 0.4.0, kit Bluetooth avec `bleak` hors ligne). Pet lu depuis une microSD FAT32 partagée avec l'écran (un buffer de 19 968 octets).
 - Plugin `openbuddy.events` autonome (SDK 2.2.5 embarqué, sans Node/npm), réservé au service OpenCode local géré. Éviter de charger en même temps les copies globale et projet (`Duplicate plugin ID`).
 - Pont Python 3.11+, sons et toasts Windows indépendants du BLE. Utiliser le runtime WinRT 4.1.0 ; ne pas installer Windows-Toasts 1.3.1 (impose un runtime 3.x incompatible).

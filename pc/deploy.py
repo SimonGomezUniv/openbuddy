@@ -10,7 +10,7 @@ FILES = ("board_config.py", "shared_spi.py", "sdcard_spi.py", "storage.py",
          "buddy_ui.py", "companion.py", "orientation_demo.py", "main.py")
 S3_FILES = ("board_config.py", "s3_display.py", "buddy_protocol.py", "buddy_ble.py",
             "buddy_usb.py", "pet_player.py", "buddy_ui.py", "companion.py", "main.py")
-S3_VENDOR_FILES = ("axs15231b.py", "_axs15231b_init.py")
+S3_VENDOR_FILES = ("axs15231b.py", "_axs15231b_init.py", "axs15231.py")
 
 
 def main():

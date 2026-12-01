@@ -62,6 +62,15 @@ class BuddyUSB:
         return (self.last_seen is not None
                 and time.ticks_diff(now, self.last_seen) < HEARTBEAT_MS)
 
+    def ui_action(self, action, now=None):
+        """Send the one allowlisted physical UI action to the USB host."""
+        if now is None:
+            now = time.ticks_ms()
+        if action != "focus_vscode" or not self.online(now):
+            return False
+        self._send({"event": "ui_action", "action": action})
+        return True
+
     def _send(self, message):
         message["v"] = VERSION
         try:

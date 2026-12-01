@@ -36,7 +36,7 @@ Lire d'abord `docs/hardware.md` (matériel, brochage, pièges), `docs/opencode-e
 ## État
 
 - Cible : C6-LCD-1.47, MicroPython 1.29, écran **landscape 320×172** (USB-C à gauche par défaut), BLE HID + GATT et USB série, appairage authentifié avec clés persistantes.
-- Cible expérimentale : JC4832W535 / JC3248W535EN, ESP32-S3, AXS15231B QSPI **480×320 paysage** ; firmware MicroPython 1.25/LVGL communautaire. Profil sans microSD ni LED RVB confirmées ; packs optionnels sur la flash interne. L'écran et l'USB ont répondu sur matériel ; le tactile et le BLE restent à valider.
+- Cible expérimentale : JC4832W535 / JC3248W535EN, ESP32-S3, AXS15231B QSPI **480×320 paysage** ; firmware MicroPython 1.25/LVGL communautaire. Profil sans microSD ni LED RVB confirmées ; packs sur la flash interne. Écran, USB et zones tactiles validés sur matériel : droite = pet suivant, gauche = focus VS Code sans restriction d'état. BLE encore à valider.
 - Microprogramme **0.4.0** (kits publiés en 1.3.0 : kit USB sans `bleak` avec firmware 0.4.0, kit Bluetooth avec `bleak` hors ligne). Pet lu depuis une microSD FAT32 partagée avec l'écran (un buffer de 19 968 octets).
 - Plugin `openbuddy.events` autonome (SDK 2.2.5 embarqué, sans Node/npm), réservé au service OpenCode local géré. Éviter de charger en même temps les copies globale et projet (`Duplicate plugin ID`).
 - Pont Python 3.11+, sons et toasts Windows indépendants du BLE. Utiliser le runtime WinRT 4.1.0 ; ne pas installer Windows-Toasts 1.3.1 (impose un runtime 3.x incompatible).

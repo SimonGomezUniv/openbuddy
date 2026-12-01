@@ -50,6 +50,7 @@ IDE_EXECUTABLES = frozenset({
     "cursor.exe",
     "windsurf.exe",
 })
+VSCODE_EXECUTABLES = frozenset({"code.exe", "code - insiders.exe", "code-insiders.exe"})
 
 TERMINAL_EXECUTABLES = frozenset({
     "windowsterminal.exe",
@@ -246,6 +247,25 @@ def select_opencode_window(windows, processes, self_pid=None):
     return best_hwnd
 
 
+def select_vscode_window(windows, processes, self_pid=None):
+    """Select a visible VS Code window only; do not fall back to terminals or other IDEs."""
+    best_hwnd = None
+    best_score = -1
+    for index, (hwnd, pid, title) in enumerate(windows):
+        if self_pid is not None and pid == self_pid:
+            continue
+        exe = (processes.get(pid, (0, ""))[1] or "").lower()
+        title_lower = (title or "").lower()
+        if exe not in VSCODE_EXECUTABLES and "visual studio code" not in title_lower:
+            continue
+        score = 100 if exe in VSCODE_EXECUTABLES else 90
+        rank = (score, -index)
+        if best_hwnd is None or rank > best_score:
+            best_hwnd = hwnd
+            best_score = rank
+    return best_hwnd
+
+
 def _activate_window_windows(hwnd):
     """Restore and bring a Win32 window reliably to the foreground."""
     if sys.platform != "win32" or not hwnd:
@@ -292,6 +312,19 @@ def focus_opencode_window():
         if target is None:
             return False
         return _activate_window_windows(target)
+    except Exception:
+        return False
+
+
+def focus_vscode_window():
+    """Bring a visible Visual Studio Code window to the foreground."""
+    if sys.platform != "win32":
+        return False
+    try:
+        procs = _snapshot_windows_processes()
+        windows = _enum_visible_windows()
+        target = select_vscode_window(windows, procs, self_pid=os.getpid())
+        return _activate_window_windows(target) if target is not None else False
     except Exception:
         return False
 

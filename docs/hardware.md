@@ -112,8 +112,10 @@ copie uniquement les fichiers Python OpenBuddy sans effacer la flash. Le script
 ne compile ni ne flashe MicroPython. Pour les animations :
 `python -m pc.pet install build/pets/super-saiyan-goku-combat --storage flash
 --port COMx`. La sélection du pet et ses images résident alors dans le système
-de fichiers interne, pas sur une microSD. L'interface tactile n'est pas activée et
-n'approuve ni permissions ni formulaires OpenCode. L'USB a été vérifié ; BLE et
-touches physiques doivent encore être validés sur matériel. Le framebuffer LVGL
+de fichiers interne, pas sur une microSD. Un toucher dans la moitié droite passe au
+pet flash suivant ; un toucher dans la moitié gauche ramène Visual Studio Code au
+premier plan, quel que soit l'état OpenCode. Aucune action tactile
+n'approuve des permissions ou formulaires OpenCode. L'écran et l'USB ont été vérifiés ;
+le BLE reste à valider sur matériel. Le framebuffer LVGL
 utilise 307 200 octets en RAM PSRAM ; les images RGB565-BE sont converties avant
 affichage. L'interface est en paysage 480 × 320.

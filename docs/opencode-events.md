@@ -17,8 +17,10 @@ Le plugin est installé **globalement sur ce PC** dans
 Il observe les événements via `ctx.event.subscribe()` : **aucun hook de
 permission, aucune modification des prompts, aucun nouvel outil agent**.
 
-Les boutons sont seulement signalés dans la console du pont. Cette version ne
-répond ni aux permissions ni aux formulaires, et n'arme jamais le clavier HID.
+Le bouton BOOT du C6 est seulement signalé dans la console du pont. Sur la cible S3,
+un toucher dans la moitié gauche de l'écran peut ramener Visual Studio Code au premier
+plan quel que soit l'état. Cette intégration ne répond ni aux permissions ni aux
+formulaires et n'arme jamais le clavier HID depuis l'écran.
 Les autorisations restent à confirmer dans OpenCode.
 Les mêmes états d'attention produisent aussi une notification Windows native,
 en plus du son et de l'affichage physique.
@@ -77,9 +79,10 @@ Options utiles : `--address AA:BB:CC:DD:EE:FF`, `--port 19847`, `--no-ble`
 ## Transport USB, sans Bluetooth
 
 Le firmware **0.3.0** accepte aussi le même protocole JSON par lignes sur son port
-série USB (COM). Le pont n'utilise alors **aucun Bluetooth** : l'écran, l'animation
-Goku et le halo sont identiques. Les boutons ne sont pas remontés et le clavier
-HID (F13) n'existe pas dans ce mode ; `hid_arm` est refusé.
+série USB (COM). Le pont n'utilise alors **aucun Bluetooth** : l'écran et l'animation
+du pet sont identiques. Sur C6, les boutons ne sont pas remontés ; sur S3, un toucher
+à gauche émet une action locale limitée au focus de VS Code, quel que soit l'état.
+Le clavier HID (F13) n'existe pas en USB ; `hid_arm` est refusé.
 
 ```bash
 python -m pc.opencode --serial auto

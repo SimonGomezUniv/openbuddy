@@ -190,7 +190,8 @@ Dans un autre terminal, depuis la même racine :
 La cible de référence reste la **Waveshare ESP32-C6-LCD-1.47**. Un profil
 expérimental est aussi disponible pour la carte **JC4832W535** ESP32-S3 à écran
 480×320 AXS15231B : il demande le firmware MicroPython/LVGL dédié et utilise la
-flash interne pour les packs de pets.
+flash interne pour les packs de pets. Toucher la moitié droite passe au pet suivant ;
+toucher la moitié gauche ramène VS Code au premier plan, quel que soit l'état.
 Voir le [guide matériel](docs/hardware.md) avant l'installation ; déployer les
 fichiers Python avec `python -m pc.deploy --board s3 --port COMx`.
 

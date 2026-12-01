@@ -21,6 +21,7 @@ class DeployProfileTests(unittest.TestCase):
         self.assertIn(root / "s3lcd" / "s3_display.py", sources)
         self.assertIn(root / "s3lcd" / "vendor" / "axs15231b.py", sources)
         self.assertIn(root / "s3lcd" / "vendor" / "_axs15231b_init.py", sources)
+        self.assertIn(root / "s3lcd" / "vendor" / "axs15231.py", sources)
         self.assertIn(root / "c6lcd" / "buddy_ble.py", sources)
         self.assertNotIn(root / "c6lcd" / "st7789.py", sources)
         self.assertEqual(len(run.call_args_list), 2)  # file copy, then a soft reset

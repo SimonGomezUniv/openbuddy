@@ -320,6 +320,7 @@ class BuddyBLE:
                     if error.args[0] not in (errno.EALREADY, errno.ENOTCONN):
                         raise
                     self._trace("confirmation no longer pending")
+
             return
         if self.passkey is not None:
             return
@@ -334,6 +335,14 @@ class BuddyBLE:
                     self._key_report(b"\x00\x00\x68\x00\x00\x00\x00\x00")
                 except OSError:
                     self._send({"event": "hid_error", "message": "HID report not accepted"})
+
+    def ui_action(self, action):
+        """Queue the one allowlisted touch action for the secured BLE host."""
+        if (action != "focus_vscode" or not self.secure or self.conn is None
+                or len(self.outgoing) >= 16):
+            return False
+        self._send({"event": "ui_action", "action": action})
+        return True
 
     def _key_report(self, report):
         handle = self.input_report if self.protocol_mode else self.boot_input

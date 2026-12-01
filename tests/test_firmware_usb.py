@@ -112,6 +112,15 @@ class UsbFirmwareTests(unittest.TestCase):
         self.assertIsNone(self.buddy.passkey)
         self.assertEqual(self.buddy.kind, "usb")
 
+    def test_touch_focus_action_is_allowlisted_and_independent_of_state(self):
+        self.buddy.state = "working"
+        self.buddy.last_seen = self.now
+        self.assertTrue(self.buddy.ui_action("focus_vscode", self.now))
+        self.assertEqual(self.console.replies(), [
+            {"event": "ui_action", "action": "focus_vscode", "v": 1}
+        ])
+        self.assertFalse(self.buddy.ui_action("approve", self.now))
+
 
 class ConsoleTests(unittest.TestCase):
     def console(self, events):

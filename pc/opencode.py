@@ -25,7 +25,7 @@ from pc.notifications import SOUND_ALIASES, SoundNotifier
 from pc.pet import (CLIP_LABELS, CLIPS, STATE_CLIPS, clip_frames, convert,
                     default_states_for_clips, fetch_codex_pet, has_pillow,
                     write_pack_from_clips)
-from pc.pet_overlay import OverlayController
+from pc.pet_overlay import OverlayController, focus_vscode_window
 from pc.pet_store import (BUILTIN_PET_ID, REQUIRED_STATES, default_pet_roots,
                           delete_pack, resolve_pet, safe_name,
                           update_pack_states, user_pets_dir)
@@ -931,7 +931,7 @@ class Bridge:
 
                 async with BleakClient(device, services=[SERVICE_UUID], timeout=30,
                                        disconnected_callback=disconnected) as client:
-                    link = Link(client, lambda event: print("Device event:", event.get("event"), "(read-only)", flush=True))
+                    link = Link(client, self.handle_device_event)
                     await client.start_notify(TX_UUID, link.notification)
                     self.device_status = await link.request("status")
                     self.active_link = link
@@ -971,7 +971,7 @@ class Bridge:
             link = None
             try:
                 port = await asyncio.to_thread(find_serial_port, self.serial_port)
-                link = await UsbLink.open(port, lambda event: print("Device event:", event.get("event"), "(read-only)", flush=True))
+                link = await UsbLink.open(port, self.handle_device_event)
                 self.device_status = await link.request("status")
                 self.serial_port_active = port
                 self.active_link = link
@@ -989,6 +989,17 @@ class Bridge:
                 if link is not None:
                     link.close()
             await asyncio.sleep(3)
+
+    def handle_device_event(self, event):
+        """Handle only the harmless, explicit VS Code focus request from touch UI."""
+        if (not isinstance(event, dict) or event.get("event") != "ui_action"
+                or event.get("action") != "focus_vscode"):
+            if isinstance(event, dict):
+                print("Device event:", event.get("event"), "(read-only)", flush=True)
+            return False
+        focused = focus_vscode_window()
+        print("Device action: VS Code" + (" focused" if focused else " window not found"), flush=True)
+        return focused
 
     async def close(self):
         await asyncio.to_thread(self.overlay.close)

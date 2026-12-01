@@ -1,6 +1,7 @@
 """Single-threaded firmware loop: BLE callbacks never perform LCD drawing."""
 
 import os
+import json
 import sys
 import time
 
@@ -9,7 +10,7 @@ import board_config as cfg
 from buddy_ble import BuddyBLE
 from buddy_usb import BuddyUSB
 from buddy_ui import BuddyUI
-from pet_player import PetPlayer
+from pet_player import PetPlayer, read_json, safe_name
 
 if cfg.DISPLAY_DRIVER == "axs15231b":
     from s3_display import LCD, rgb
@@ -68,8 +69,11 @@ def run():
             player = PetPlayer(lcd)
 
         def asset_status():
-            return {"sd": storage is not None and storage.mounted,
-                    "pet": player.pet_id if player is not None and player.available else None}
+            result = {"sd": storage is not None and storage.mounted,
+                      "pet": player.pet_id if player is not None and player.available else None}
+            if hasattr(lcd, "touch_ready"):
+                result["touch"] = lcd.touch_ready
+            return result
 
         def reload_pet():
             nonlocal player
@@ -90,9 +94,114 @@ def run():
             except OSError as error:
                 print("Pet reload failed:", error)
 
+        def next_flash_pet():
+            nonlocal player
+            if cfg.HAS_SD:
+                return False
+            pet_ids = []
+            try:
+                names = os.listdir(cfg.PET_DIRECTORY)
+            except OSError:
+                return False
+            for pet_id in sorted(names):
+                if not safe_name(pet_id):
+                    continue
+                try:
+                    manifest = read_json(cfg.PET_DIRECTORY + "/" + pet_id + "/manifest.json", 8192)
+                except (OSError, ValueError, TypeError):
+                    continue
+                if (manifest.get("id") == pet_id and manifest.get("version") == 1
+                        and manifest.get("format") == "RGB565-BE"):
+                    pet_ids.append(pet_id)
+            if not pet_ids:
+                print("No installed flash pets found")
+                return False
+            current = player.pet_id if player is not None and player.available else None
+            next_index = (pet_ids.index(current) + 1) % len(pet_ids) if current in pet_ids else 0
+            pet_id = pet_ids[next_index]
+            try:
+                with open(cfg.PET_SELECTION + ".tmp", "w") as handle:
+                    json.dump({"pet": pet_id}, handle)
+                    handle.flush()
+                os.sync()
+                os.rename(cfg.PET_SELECTION + ".tmp", cfg.PET_SELECTION)
+                os.sync()
+                if player is not None:
+                    player.close()
+                player = PetPlayer(lcd)
+                ui.player = player
+                ui.invalidate()
+                print("Pet selected:", pet_id)
+                return player.available
+            except OSError as error:
+                print("Pet selection failed:", error)
+                return False
+
+        def focus_vscode():
+            now = time.ticks_ms()
+            if usb.online(now):
+                return usb.ui_action("focus_vscode", now)
+            if buddy.secure and buddy.online(now):
+                return buddy.ui_action("focus_vscode")
+            return False
+
+        def next_flash_pet():
+            nonlocal player
+            if cfg.HAS_SD:
+                return False
+            pet_ids = []
+            try:
+                names = os.listdir(cfg.PET_DIRECTORY)
+            except OSError:
+                return False
+            for pet_id in sorted(names):
+                if not safe_name(pet_id):
+                    continue
+                try:
+                    manifest = read_json(cfg.PET_DIRECTORY + "/" + pet_id + "/manifest.json", 8192)
+                except (OSError, ValueError, TypeError):
+                    continue
+                if (manifest.get("id") == pet_id and manifest.get("version") == 1
+                        and manifest.get("format") == "RGB565-BE"):
+                    pet_ids.append(pet_id)
+            if not pet_ids:
+                print("No installed flash pets found")
+                return False
+            current = player.pet_id if player is not None and player.available else None
+            next_index = (pet_ids.index(current) + 1) % len(pet_ids) if current in pet_ids else 0
+            pet_id = pet_ids[next_index]
+            try:
+                with open(cfg.PET_SELECTION + ".tmp", "w") as handle:
+                    import json
+                    json.dump({"pet": pet_id}, handle)
+                    handle.flush()
+                os.sync()
+                os.rename(cfg.PET_SELECTION + ".tmp", cfg.PET_SELECTION)
+                os.sync()
+                if player is not None:
+                    player.close()
+                player = PetPlayer(lcd)
+                ui.player = player
+                ui.invalidate()
+                print("Pet selected:", pet_id)
+                return player.available
+            except OSError as error:
+                print("Pet selection failed:", error)
+                return False
+
+        def focus_vscode():
+            now = time.ticks_ms()
+            if usb.online(now):
+                return usb.ui_action("focus_vscode", now)
+            if buddy.secure and buddy.online(now):
+                return buddy.ui_action("focus_vscode")
+            return False
+
         buddy = BuddyBLE(asset_status=asset_status)
         usb = BuddyUSB(asset_status=asset_status)
         ui = BuddyUI(lcd, led, player)
+        if hasattr(lcd, "set_touch_controls"):
+            lcd.set_touch_controls(next_flash_pet, focus_vscode)
         pet_attempts = 0
         pet_retry_at = time.ticks_add(time.ticks_ms(), PET_RETRY_MS)
         button = (Pin(cfg.BOOT_BUTTON, Pin.IN, Pin.PULL_UP)
@@ -138,7 +247,8 @@ def run():
             buddy.tick(now)
             usb.tick(now)
             pairing = buddy.pairing_open(now) or buddy.passkey is not None
-            ui.draw(usb if usb.online(now) and not pairing else buddy, now)
+            displayed = usb if usb.online(now) and not pairing else buddy
+            ui.draw(displayed, now)
             if hasattr(lcd, "present"):
                 lcd.present()
             time.sleep_ms(20)

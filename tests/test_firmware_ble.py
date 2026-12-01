@@ -1,6 +1,7 @@
 """Exercise firmware security and HID gating without a Bluetooth adapter."""
 
 import importlib
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -122,6 +123,15 @@ class FirmwareTests(unittest.TestCase):
     def command(self, command, **fields):
         message = dict(fields, v=1, id=1, cmd=command)
         self.buddy._command(message, self.now)
+
+    def test_touch_focus_action_is_allowlisted_for_secure_link_in_any_state(self):
+        self.buddy.secure = True
+        self.buddy.conn = 4
+        self.buddy.state = "working"
+        self.assertTrue(self.buddy.ui_action("focus_vscode"))
+        event = json.loads(self.buddy.outgoing[-1])
+        self.assertEqual((event["event"], event["action"]), ("ui_action", "focus_vscode"))
+        self.assertFalse(self.buddy.ui_action("approve"))
 
     def test_first_connection_requires_physical_pairing_window(self):
         self.buddy._irq(1, (4, 0, bytes(6)))

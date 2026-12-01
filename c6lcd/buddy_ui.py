@@ -80,9 +80,12 @@ class BuddyUI:
         else:
             detail = ((printable(buddy.label)[:24] or "Awaiting events")
                       if buddy.online(now) else "No Python bridge")
-            footer = ("USB BRIDGE ACTIVE" if usb else
-                      "BOOT: ROTATE | HOLD 3s: PAIR" if cfg.ORIENTATION_FLIP else
-                      "HOLD BOOT 3s: PAIR")
+            if cfg.DISPLAY_DRIVER == "axs15231b":
+                footer = "LEFT: VS CODE | RIGHT: NEXT PET | BOOT: PAIR"
+            else:
+                footer = ("USB BRIDGE ACTIVE" if usb else
+                          "BOOT: ROTATE | HOLD 3s: PAIR" if cfg.ORIENTATION_FLIP else
+                          "HOLD BOOT 3s: PAIR")
         link = "USB LINK" if usb else "BLE SECURE" if buddy.secure else "BLE WAIT"
         asset_ready = self.player is not None and self.player.available
         quota = printable(getattr(buddy, "info", ""))[:24] if buddy.online(now) else ""
@@ -119,6 +122,7 @@ class BuddyUI:
             self.led_value = value
             self.led[0] = value
             self.led.write()
+        return state
 
     def _draw_landscape(self, state, detail, footer, link, quota,
                         asset_ready, usb, buddy, accent):

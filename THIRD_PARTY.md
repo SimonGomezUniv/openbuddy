@@ -28,6 +28,9 @@ accompany copies of the plugin. Node built-in modules remain external.
 `9427f2fdfb38890f801a832e94b8f03a006c350e`. They retain their upstream
 attribution and MIT license, reproduced in `s3lcd/vendor/LICENSE`.
 The files are based on work by straga and Kevin G. Schlosser, as noted in them.
+The companion capacitive-touch driver `s3lcd/vendor/axs15231.py` is from the
+same repository, Git blob `23035cfc9a82af2b0be7bccfbb6b8be04d5b576b`, under the
+same MIT license.
 
 ### MIT License
 

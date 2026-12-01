@@ -16,7 +16,7 @@ from pc.opencode import (Bridge, build_bridge_from_args, load_bridge_config,
                          save_bridge_config, validate_bridge_config)
 from pc.pet import CLIPS, OUTPUT_SIZE, clip_frames
 from pc.pet_overlay import (OverlayController, format_quota_status,
-                            select_opencode_window)
+                            select_opencode_window, select_vscode_window)
 from pc.pet_store import (BUILTIN_PET_ID, CHROMA_KEY_RGB, discover_packs,
                           resolve_pet, rgb565, rgb565_frame_to_ppm)
 
@@ -183,6 +183,20 @@ class PetStoreTests(unittest.TestCase):
             (30, 300, "PowerShell"),
         ]
         self.assertEqual(select_opencode_window(windows_fallback, detached_procs, self_pid=999), 20)
+
+    def test_select_vscode_window_never_falls_back_to_terminal_or_other_ide(self):
+        processes = {
+            100: (1, "WindowsTerminal.exe"),
+            200: (1, "Cursor.exe"),
+            300: (1, "Code.exe"),
+        }
+        windows = [
+            (10, 100, "OpenCode - PowerShell"),
+            (20, 200, "OpenBuddy - Cursor"),
+            (30, 300, "OpenBuddy - Visual Studio Code"),
+        ]
+        self.assertEqual(select_vscode_window(windows, processes, self_pid=999), 30)
+        self.assertIsNone(select_vscode_window(windows[:2], processes, self_pid=999))
 
 
 class BridgeConfigTests(unittest.TestCase):

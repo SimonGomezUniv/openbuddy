@@ -47,6 +47,7 @@ class RegistryTests(unittest.TestCase):
         self.now = LEASE_SECONDS
         self.assertIsNone(self.registry.current())
 
+
     def test_old_sequence_does_not_refresh_lease(self):
         self.registry.update(message(sequence=2))
         self.now = LEASE_SECONDS - 1
@@ -61,6 +62,19 @@ class RegistryTests(unittest.TestCase):
             value.update(fields)
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 self.registry.update(value)
+
+
+class DeviceActionTests(unittest.TestCase):
+    def test_focus_action_only_targets_vscode_without_state_gate(self):
+        bridge = Bridge(port=0, no_ble=True, require_opencode_client=False,
+                        mute=True, no_notifications=True)
+        bridge.manual_state = {"state": "working", "label": "Busy"}
+        with patch("pc.opencode.focus_vscode_window", return_value=True) as focus:
+            self.assertTrue(bridge.handle_device_event(
+                {"event": "ui_action", "action": "focus_vscode"}))
+            focus.assert_called_once_with()
+            self.assertFalse(bridge.handle_device_event(
+                {"event": "ui_action", "action": "approve"}))
 
 
 class HTTPTests(unittest.IsolatedAsyncioTestCase):
